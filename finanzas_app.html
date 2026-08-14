@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Raíz — Finanzas personales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14120F;
+    --bg-elev: #1B1815;
+    --surface: #211D19;
+    --surface-2: #2A2521;
+    --border: #38322B;
+    --border-soft: #2C2721;
+    --text: #F1EAE0;
+    --text-dim: #C9BFB1;
+    --text-mute: #8C8275;
+    --accent: #CB9B4C;
+    --accent-soft: rgba(203,155,76,0.16);
+    --accent-2: #E4B563;
+    --sage: #7C9B7E;
+    --sage-soft: rgba(124,155,126,0.16);
+    --rust: #BD6B52;
+    --rust-soft: rgba(189,107,82,0.16);
+    --sky: #6E93A8;
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --radius-sm: 11px;
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Work Sans', sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background: radial-gradient(120% 100% at 50% 0%, #1c1814 0%, #100e0b 60%, #0b0a08 100%);
+    font-family: var(--font-body);
+    color: var(--text);
+    display:flex;
+    justify-content:center;
+    min-height:100vh;
+  }
+  #root{width:100%; display:flex; justify-content:center;}
+  .app-shell{
+    width:100%;
+    max-width:448px;
+    min-height:100vh;
+    background: var(--bg);
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    overflow:hidden;
+  }
+  @media (min-width: 560px){
+    body{padding:28px 16px;}
+    .app-shell{
+      min-height: 844px;
+      max-height: 900px;
+      border-radius: 32px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 40px 80px -30px rgba(0,0,0,0.7), 0 0 0 8px #0b0a08;
+    }
+  }
+  .app-main{
+    flex:1;
+    overflow-y:auto;
+    padding: 18px 18px 100px;
+    scrollbar-width:none;
+  }
+  .app-main::-webkit-scrollbar{display:none;}
+  h1,h2,h3{font-family:var(--font-display); margin:0; font-weight:600; letter-spacing:-0.01em;}
+  p{margin:0;}
+  .num{font-variant-numeric: tabular-nums;}
+
+  /* Top bar */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 18px 6px;
+  }
+  .topbar .greet{font-family:var(--font-display); font-size:22px; font-weight:600;}
+  .topbar .sub{color:var(--text-mute); font-size:13px; margin-top:2px;}
+  .iconbtn{
+    width:38px; height:38px; border-radius:50%; background:var(--surface);
+    border:1px solid var(--border-soft); display:flex; align-items:center; justify-content:center;
+    color:var(--text-dim); cursor:pointer; flex-shrink:0;
+  }
+  .iconbtn:active{background:var(--surface-2);}
+  .headerrow{display:flex; align-items:center; gap:12px; padding: 18px 18px 4px;}
+  .headerrow h2{font-size:19px;}
+  .headerrow .back{margin-right:2px;}
+  .headerrow .spacer{flex:1;}
+
+  /* Cards */
+  .card{
+    background: var(--surface);
+    border:1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding:18px;
+  }
+  .card + .card{margin-top:12px;}
+  .section-title{
+    font-family:var(--font-display); font-size:15px; color:var(--text-dim);
+    margin: 20px 2px 10px; font-weight:500;
+  }
+
+  /* Health gauge */
+  .gauge-wrap{display:flex; flex-direction:column; align-items:center; padding:6px 0 2px;}
+  .gauge-label{font-size:13px; color:var(--text-mute); margin-bottom:8px;}
+  .gauge-score{font-family:var(--font-display); font-size:44px; font-weight:600; margin-top:-64px;}
+  .gauge-score sup{font-family:var(--font-body); font-size:16px; color:var(--text-mute); font-weight:500; margin-left:2px;}
+  .gauge-msg{font-size:13px; color:var(--sage); margin-top:2px; font-weight:500;}
+
+  .stat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;}
+  .stat-chip{
+    background:var(--surface-2); border-radius:var(--radius-sm); padding:10px 10px;
+    border:1px solid var(--border-soft);
+  }
+  .stat-chip .lbl{font-size:11px; color:var(--text-mute); margin-bottom:4px; line-height:1.3;}
+  .stat-chip .val{font-size:14px; font-weight:600; font-family:var(--font-display);}
+  .stat-chip.debt .val{color:var(--rust);}
+  .stat-chip.save .val{color:var(--sage);}
+  .stat-chip.budget .val{color:var(--accent-2);}
+
+  .quick-list{margin-top:6px;}
+  .quick-item{
+    display:flex; align-items:center; gap:12px; padding:14px 4px;
+    border-bottom:1px solid var(--border-soft); cursor:pointer;
+  }
+  .quick-item:last-child{border-bottom:none;}
+  .quick-item:active{opacity:0.7;}
+  .quick-item .qicon{
+    width:34px; height:34px; border-radius:10px; background:var(--accent-soft); color:var(--accent-2);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .quick-item .qtext{flex:1; font-size:14.5px; font-weight:500;}
+  .quick-item .chev{color:var(--text-mute);}
+
+  /* Debts */
+  .debt-total-card{
+    background: linear-gradient(155deg, #241C17 0%, #1c1611 100%);
+    border:1px solid var(--border-soft);
+  }
+  .debt-total-card .lbl{font-size:12.5px; color:var(--text-mute);}
+  .debt-total-card .amt{font-family:var(--font-display); font-size:30px; color:var(--rust); margin-top:4px;}
+
+  .list-card{padding:6px 6px;}
+  .item-row{
+    display:flex; align-items:center; gap:14px; padding:14px 10px;
+    border-bottom:1px solid var(--border-soft); cursor:pointer;
+  }
+  .item-row:last-child{border-bottom:none;}
+  .item-row:active{background:var(--surface-2); border-radius:12px;}
+  .item-main{flex:1; min-width:0;}
+  .item-main .name{font-size:14.5px; font-weight:600;}
+  .item-main .amt{font-family:var(--font-display); font-size:17px; margin-top:3px;}
+  .item-main .meta{font-size:11.5px; color:var(--text-mute); margin-top:4px;}
+  .ring{position:relative; width:52px; height:52px; flex-shrink:0;}
+  .ring svg{transform:rotate(-90deg);}
+  .ring .pct{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:600; color:var(--text-dim);
+  }
+
+  .tip-card{
+    background: var(--accent-soft); border:1px solid rgba(203,155,76,0.3);
+    display:flex; gap:10px; align-items:flex-start;
+  }
+  .tip-card .ticon{color:var(--accent-2); flex-shrink:0; margin-top:1px;}
+  .tip-card p{font-size:13px; color:var(--text-dim); line-height:1.5;}
+  .tip-card b{color:var(--accent-2);}
+
+  /* Budget */
+  .donut-wrap{display:flex; align-items:center; gap:18px;}
+  .donut-mid{flex:1;}
+  .donut-mid .row{display:flex; justify-content:space-between; font-size:13px; padding:5px 0;}
+  .donut-mid .row .l{color:var(--text-mute);}
+  .donut-mid .row .v{font-weight:600; font-family:var(--font-display);}
+  .donut-mid .row.income .v{color:var(--sage);}
+  .donut-mid .row.expense .v{color:var(--rust);}
+  .donut-mid .row.rest .v{color:var(--accent-2);}
+
+  .cat-row{display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid var(--border-soft);}
+  .cat-row:last-child{border-bottom:none;}
+  .cat-dot{width:10px; height:10px; border-radius:3px; flex-shrink:0;}
+  .cat-row .cn{flex:1; font-size:13.5px; font-weight:500;}
+  .cat-row .cbar{width:100%; height:6px; border-radius:4px; background:var(--surface-2); margin-top:6px; overflow:hidden;}
+  .cat-row .cbar i{display:block; height:100%; border-radius:4px;}
+  .cat-row .camt{font-size:12.5px; color:var(--text-mute); text-align:right; white-space:nowrap; padding-left:8px;}
+  .cat-row .cwrap{flex:1;}
+
+  /* Savings goals */
+  .goal-card{padding:16px;}
+  .goal-head{display:flex; align-items:center; gap:12px;}
+  .goal-icon{
+    width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .goal-name{font-size:14.5px; font-weight:600;}
+  .goal-amt{font-size:12.5px; color:var(--text-mute); margin-top:2px;}
+  .goal-pct{margin-left:auto; font-size:13px; font-weight:600; color:var(--sage);}
+  .goal-bar{height:8px; border-radius:5px; background:var(--surface-2); margin-top:12px; overflow:hidden;}
+  .goal-bar i{display:block; height:100%; border-radius:5px; background:linear-gradient(90deg, var(--sage), #A7C4A0);}
+  .goal-actions{display:flex; gap:8px; margin-top:12px;}
+
+  .quote-card{background:var(--surface-2); text-align:center;}
+  .quote-card p{font-size:13px; color:var(--text-dim); font-style:italic; line-height:1.6;}
+
+  /* Buttons */
+  .btn{
+    border:none; border-radius: var(--radius-sm); padding:11px 16px; font-family:var(--font-body);
+    font-weight:600; font-size:13.5px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .btn-primary{background:var(--accent); color:#1B1510;}
+  .btn-primary:active{background:var(--accent-2);}
+  .btn-ghost{background:var(--surface-2); color:var(--text-dim); border:1px solid var(--border);}
+  .btn-block{width:100%;}
+  .btn-sm{padding:7px 12px; font-size:12.5px; border-radius:9px;}
+  .btn-danger{background:var(--rust-soft); color:var(--rust);}
+
+  /* Bottom nav */
+  .bottomnav{
+    display:flex; border-top:1px solid var(--border-soft); background:var(--bg-elev);
+    padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
+    position:relative; z-index:5;
+  }
+  .navitem{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:5px 0;
+    color:var(--text-mute); cursor:pointer; border:none; background:none; font-family:var(--font-body);
+  }
+  .navitem span{font-size:10.5px; font-weight:600;}
+  .navitem.active{color:var(--accent-2);}
+  .fab{
+    width:46px; height:46px; border-radius:50%; background:var(--accent);
+    display:flex; align-items:center; justify-content:center; color:#1B1510;
+    margin-top:-22px; border:5px solid var(--bg-elev); cursor:pointer; flex-shrink:0;
+  }
+  .fab:active{background:var(--accent-2);}
+
+  /* Chat */
+  .chat-scroll{display:flex; flex-direction:column; gap:10px; padding-bottom:8px;}
+  .msg{max-width:82%; padding:11px 14px; border-radius:16px; font-size:13.5px; line-height:1.55;}
+  .msg.bot{background:var(--surface); border:1px solid var(--border-soft); align-self:flex-start; border-bottom-left-radius:5px; white-space:pre-wrap;}
+  .msg.user{background:var(--accent); color:#1B1510; align-self:flex-end; border-bottom-right-radius:5px; font-weight:500;}
+  .msg.typing{display:flex; gap:4px; align-items:center; padding:14px;}
+  .dot{width:6px; height:6px; border-radius:50%; background:var(--text-mute); animation: blink 1.2s infinite ease-in-out;}
+  .dot:nth-child(2){animation-delay:.2s;} .dot:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,80%,100%{opacity:.25;} 40%{opacity:1;}}
+  .chips-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;}
+  .chip{
+    border:1px solid var(--border); background:var(--surface); color:var(--text-dim);
+    border-radius:20px; padding:8px 13px; font-size:12.5px; cursor:pointer; font-weight:500;
+  }
+  .chip:active{background:var(--surface-2);}
+  .chat-inputbar{
+    display:flex; gap:8px; align-items:center; background:var(--surface); border:1px solid var(--border-soft);
+    border-radius:24px; padding:6px 6px 6px 16px; margin-top:14px;
+  }
+  .chat-inputbar input{
+    flex:1; background:none; border:none; outline:none; color:var(--text); font-family:var(--font-body); font-size:13.5px;
+  }
+  .chat-inputbar input::placeholder{color:var(--text-mute);}
+  .sendbtn{
+    width:34px; height:34px; border-radius:50%; background:var(--accent); border:none; color:#1B1510;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
+  }
+  .sendbtn:disabled{opacity:0.4;}
+
+  /* Modal */
+  .modal-backdrop{
+    position:absolute; inset:0; background:rgba(10,9,7,0.72); backdrop-filter: blur(2px);
+    display:flex; align-items:flex-end; z-index:20;
+  }
+  .modal-sheet{
+    width:100%; background:var(--bg-elev); border-radius:24px 24px 0 0; border:1px solid var(--border-soft); border-bottom:none;
+    padding:20px 18px calc(24px + env(safe-area-inset-bottom)); max-height:82%; overflow-y:auto;
+    animation: sheetUp .22s ease-out;
+  }
+  @keyframes sheetUp{from{transform:translateY(24px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+  .modal-sheet h3{font-size:18px; margin-bottom:16px;}
+  .field{margin-bottom:13px;}
+  .field label{font-size:12px; color:var(--text-mute); display:block; margin-bottom:6px; font-weight:500;}
+  .field input, .field select{
+    width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text);
+    border-radius:11px; padding:11px 13px; font-family:var(--font-body); font-size:14px; outline:none;
+  }
+  .field input:focus, .field select:focus{border-color:var(--accent);}
+  .type-toggle{display:flex; gap:8px; margin-bottom:16px;}
+  .type-toggle button{
+    flex:1; padding:10px 4px; border-radius:11px; border:1px solid var(--border); background:var(--surface);
+    color:var(--text-dim); font-size:12px; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px;
+  }
+  .type-toggle button.active{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-2);}
+  .icon-picker{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+  .icon-opt{
+    width:42px; height:42px; border-radius:12px; background:var(--surface); border:1.5px solid var(--border);
+    display:flex; align-items:center; justify-content:center; color:var(--text-dim); cursor:pointer;
+  }
+  .icon-opt.active{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-2);}
+  .modal-actions{display:flex; gap:10px; margin-top:6px;}
+  .modal-actions .btn{flex:1;}
+
+  /* customize row on home */
+  .custom-row{display:flex; gap:10px; overflow-x:auto; padding:2px 2px 4px; scrollbar-width:none;}
+  .custom-row::-webkit-scrollbar{display:none;}
+  .custom-chip{
+    flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:6px; width:64px; cursor:pointer;
+  }
+  .custom-chip .ci{
+    width:48px; height:48px; border-radius:14px; background:var(--surface); border:1px solid var(--border-soft);
+    display:flex; align-items:center; justify-content:center; color:var(--text-dim);
+  }
+  .custom-chip span{font-size:10.5px; color:var(--text-mute); text-align:center;}
+
+  .empty-state{text-align:center; padding:30px 10px; color:var(--text-mute); font-size:13px;}
+
+  .toast{
+    position:absolute; bottom:96px; left:50%; transform:translateX(-50%);
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    padding:10px 18px; border-radius:12px; font-size:12.5px; z-index:30; box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  }
+  .loader-screen{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    background:var(--bg); z-index:50; color:var(--text-mute); font-size:13px;
+  }
+  .spinner{
+    width:28px; height:28px; border-radius:50%; border:3px solid var(--border);
+    border-top-color:var(--accent); animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+/* ---------- Icons ---------- */
+const I = {
+  home: '<path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"/>',
+  wallet: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16" cy="14" r="1.4"/>',
+  piggy: '<path d="M4 12a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v1h1.5a1 1 0 0 1 .9 1.5l-1 1.8A1 1 0 0 1 19.5 17H19v1.5a1.5 1.5 0 0 1-3 0V18h-6v.5a1.5 1.5 0 0 1-3 0V17a5 5 0 0 1-3-4.6Z"/><circle cx="15" cy="11" r=".8"/><path d="M8 9V6.5"/>',
+  chart: '<circle cx="12" cy="12" r="8.5"/><path d="M12 12 12 3.5A8.5 8.5 0 0 1 20.5 12Z"/>',
+  sparkles: '<path d="M12 3v3M12 18v3M4.5 12h3M16.5 12h3M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/><circle cx="12" cy="12" r="2.2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  bell: '<path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  trash: '<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-12"/>',
+  edit: '<path d="M4 20h4L18.5 9.5a2 2 0 0 0-4-4L4 16v4Z"/>',
+  send: '<path d="M4 12 20 4l-8 16-2.5-6.5L4 12Z"/>',
+  cart: '<circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/><path d="M3 4h2l2.2 11h9.6L19 8H6.5"/>',
+  car: '<path d="M4 16V11l2-4h12l2 4v5"/><path d="M4 16h16M6 16v2M18 16v2"/><circle cx="7.5" cy="16" r="1.2"/><circle cx="16.5" cy="16" r="1.2"/>',
+  film: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M8 5v14M16 5v14M3.5 10h4.5M16 10H20.5M3.5 14h4.5M16 14H20.5"/>',
+  more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  plane: '<path d="M4 13.5 20 7l-6.5 8.5-2-3-3.5 2 .8-3.5-4.8-1.5Z"/>',
+  shield: '<path d="M12 3.5 19 6v6c0 5-3.5 7.5-7 8.5-3.5-1-7-3.5-7-8.5V6l7-2.5Z"/>',
+  heart: '<path d="M12 20s-7-4.4-9.3-8.9C1.3 8 3 5 6.3 5c2 0 3.4 1.1 5.7 3.6C14.3 6.1 15.7 5 17.7 5 21 5 22.7 8 21.3 11.1 19 15.6 12 20 12 20Z"/>',
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5v-13Z"/>',
+  paw: '<circle cx="7" cy="8" r="1.7"/><circle cx="12" cy="6" r="1.7"/><circle cx="17" cy="8" r="1.7"/><path d="M8 15c0-2.2 1.8-4 4-4s4 1.8 4 4-1.8 3.5-4 3.5-4-1.3-4-3.5Z"/>',
+  trend: '<path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/>',
+  house: '<path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9"/><path d="M10 20v-6h4v6"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".8"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  alert: '<path d="M12 4 3 20h18L12 4Z"/><path d="M12 10.5v4M12 17v.1"/>',
+  check: '<path d="M4 12.5 9 17.5 20 6"/>',
+};
+function icon(name, size=20, stroke=2){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${I[name]||''}</svg>`;
+}
+const ICON_CHOICES = ['wallet','cart','car','film','more','house','heart','book','paw','trend','target','shield','plane'];
+
+/* ---------- Helpers ---------- */
+function money(n){
+  n = Math.round(n||0);
+  return '$' + n.toLocaleString('es-CL');
+}
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const CAT_COLORS = ['#CB9B4C','#7C9B7E','#BD6B52','#6E93A8','#B08FC0','#C7A87A'];
+function colorFor(idx){ return CAT_COLORS[idx % CAT_COLORS.length]; }
+
+/* ---------- Default data ---------- */
+function defaultData(){
+  return {
+    name: 'Tomás',
+    income: 1800000,
+    debts: [
+      {id:uid(), name:'Tarjeta de crédito', total:450000, paid:292500, minPayment:25000, dueDate:'2026-09-10'},
+      {id:uid(), name:'Préstamo personal', total:600000, paid:240000, minPayment:30000, dueDate:'2026-09-15'},
+      {id:uid(), name:'Amigo (Pedro)', total:200000, paid:40000, minPayment:0, dueDate:'2026-10-01'},
+    ],
+    budgetCategories: [
+      {id:uid(), name:'Arriendo', icon:'house', spent:600000, budget:600000},
+      {id:uid(), name:'Alimentación', icon:'cart', spent:300000, budget:350000},
+      {id:uid(), name:'Transporte', icon:'car', spent:180000, budget:200000},
+      {id:uid(), name:'Entretenimiento', icon:'film', spent:150000, budget:150000},
+      {id:uid(), name:'Otros', icon:'more', spent:250000, budget:250000},
+    ],
+    savingsGoals: [
+      {id:uid(), name:'Viaje a Japón', icon:'plane', target:1500000, current:525000},
+      {id:uid(), name:'Fondo de emergencia', icon:'shield', target:500000, current:350000},
+    ],
+  };
+}
+
+/* ---------- State ---------- */
+let state = {
+  route: 'home',
+  data: null,
+  chat: [],
+  loading: true,
+  modal: null,      // {type:'add'|'editDebt'|'editGoal'|'editCat', payload}
+  toast: null,
+  sending: false,
+  storageOK: true,
+};
+
+let dataVersion = 'new';
+let chatVersion = 'new';
+
+async function loadAll(){
+  try{
+    const d = await window.storage.get('finance-data', false);
+    state.data = d ? JSON.parse(d.value) : defaultData();
+    dataVersion = 'new';
+  }catch(e){
+    state.data = defaultData();
+  }
+  try{
+    const c = await window.storage.get('finance-chat', false);
+    state.chat = c ? JSON.parse(c.value) : [];
+    chatVersion = 'new';
+  }catch(e){
+    state.chat = [];
+  }
+  state.loading = false;
+  render();
+}
+
+async function saveData(){
+  try{
+    const res = await window.storage.set('finance-data', JSON.stringify(state.data), false);
+    if(!res){ showToast('No se pudo guardar. Intenta de nuevo.'); }
+  }catch(e){ showToast('Error al guardar los datos.'); }
+}
+async function saveChat(){
+  try{
+    // keep last 30 messages
+    const trimmed = state.chat.slice(-30);
+    state.chat = trimmed;
+    await window.storage.set('finance-chat', JSON.stringify(trimmed), false);
+  }catch(e){ /* silent */ }
+}
+
+function showToast(msg){
+  state.toast = msg;
+  render();
+  setTimeout(()=>{ state.toast = null; render(); }, 2600);
+}
+
+/* ---------- Derived numbers ---------- */
+function totals(){
+  const d = state.data;
+  const totalDebt = d.debts.reduce((s,x)=> s + Math.max(0, x.total - x.paid), 0);
+  const totalSaved = d.savingsGoals.reduce((s,x)=> s + x.current, 0);
+  const totalSpent = d.budgetCategories.reduce((s,x)=> s + x.spent, 0);
+  const totalBudget = d.budgetCategories.reduce((s,x)=> s + x.budget, 0);
+  const remaining = d.income - totalSpent;
+  return {totalDebt, totalSaved, totalSpent, totalBudget, remaining};
+}
+function healthScore(){
+  const {totalDebt, totalSaved, totalSpent} = totals();
+  const income = state.data.income || 1;
+  const debtRatio = clamp(totalDebt / (income*4), 0, 1);
+  const saveRatio = clamp(totalSaved / (income*2), 0, 1);
+  const spendRatio = clamp(totalSpent / income, 0, 1.4);
+  let score = 100 - debtRatio*45 - Math.max(0,spendRatio-0.9)*60 + saveRatio*25;
+  return Math.round(clamp(score, 4, 99));
+}
+
+/* ---------- Render root ---------- */
+function render(){
+  const root = document.getElementById('root');
+  if(state.loading){
+    root.innerHTML = `<div class="app-shell"><div class="loader-screen"><div class="spinner"></div><div>Cargando tu bienestar financiero…</div></div></div>`;
+    return;
+  }
+  let body = '';
+  if(state.route === 'home') body = viewHome();
+  else if(state.route === 'debts') body = viewDebts();
+  else if(state.route === 'budget') body = viewBudget();
+  else if(state.route === 'savings') body = viewSavings();
+  else if(state.route === 'ia') body = viewChat();
+
+  root.innerHTML = `
+    <div class="app-shell">
+      <div class="app-main" id="scrollArea">${body}</div>
+      ${bottomNav()}
+      ${state.modal ? renderModal() : ''}
+      ${state.toast ? `<div class="toast">${esc(state.toast)}</div>` : ''}
+    </div>
+  `;
+  attachHandlers();
+  const sa = document.getElementById('scrollArea');
+  if(sa && state._keepScroll){ sa.scrollTop = sa.scrollHeight; state._keepScroll=false; }
+}
+
+function bottomNav(){
+  const items = [
+    {k:'home', ic:'home', lbl:'Inicio'},
+    {k:'debts', ic:'wallet', lbl:'Deudas'},
+    {k:'__fab__'},
+    {k:'savings', ic:'piggy', lbl:'Ahorros'},
+    {k:'ia', ic:'sparkles', lbl:'IA'},
+  ];
+  return `<div class="bottomnav">
+    ${items.map(it => it.k==='__fab__'
+      ? `<div class="fab" data-act="openAdd">${icon('plus',22)}</div>`
+      : `<button class="navitem ${state.route===it.k?'active':''}" data-nav="${it.k}">${icon(it.ic,20)}<span>${it.lbl}</span></button>`
+    ).join('')}
+  </div>`;
+}
+
+/* ---------- HOME ---------- */
+function viewHome(){
+  const t = totals();
+  const score = healthScore();
+  const scoreColor = score>=70 ? 'var(--sage)' : score>=45 ? 'var(--accent-2)' : 'var(--rust)';
+  const circumference = 2*Math.PI*54;
+  const dash = circumference * (score/100);
+  const msg = score>=70 ? '¡Vas por buen camino!' : score>=45 ? 'Puedes mejorar, paso a paso.' : 'Ordenemos tus finanzas juntos.';
+
+  return `
+    <div class="topbar">
+      <div>
+        <div class="greet">Hola, ${esc(state.data.name)} 👋</div>
+        <div class="sub">Resumen de hoy</div>
+      </div>
+      <div class="iconbtn" data-act="none">${icon('bell',18)}</div>
+    </div>
+
+    <div class="card">
+      <div class="gauge-wrap">
+        <div class="gauge-label">Tu salud financiera</div>
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="54" fill="none" stroke="var(--surface-2)" stroke-width="11"/>
+          <circle cx="70" cy="70" r="54" fill="none" stroke="${scoreColor}" stroke-width="11"
+            stroke-linecap="round" stroke-dasharray="${dash} ${circumference}"
+            transform="rotate(-90 70 70)"/>
+        </svg>
+        <div class="gauge-score" style="color:${scoreColor}">${score}<sup>/100</sup></div>
+        <div class="gauge-msg" style="color:${scoreColor}">${msg}</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-chip debt"><div class="lbl">Deudas totales</div><div class="val num">${money(t.totalDebt)}</div></div>
+        <div class="stat-chip save"><div class="lbl">Ahorros totales</div><div class="val num">${money(t.totalSaved)}</div></div>
+        <div class="stat-chip budget"><div class="lbl">Presupuesto restante</div><div class="val num">${money(t.remaining)}</div></div>
+      </div>
+    </div>
+
+    <div class="section-title">Accesos rápidos</div>
+    <div class="card quick-list">
+      <div class="quick-item" data-nav="debts"><div class="qicon">${icon('wallet',16)}</div><div class="qtext">Ver todas mis deudas</div><div class="chev">${icon('chev',16)}</div></div>
+      <div class="quick-item" data-nav="budget"><div class="qicon">${icon('chart',16)}</div><div class="qtext">Mi presupuesto</div><div class="chev">${icon('chev',16)}</div></div>
+      <div class="quick-item" data-nav="savings"><div class="qicon">${icon('piggy',16)}</div><div class="qtext">Mis ahorros</div><div class="chev">${icon('chev',16)}</div></div>
+      <div class="quick-item" data-act="openAdd"><div class="qicon">${icon('plus',16)}</div><div class="qtext">Agregar nuevo ítem</div><div class="chev">${icon('chev',16)}</div></div>
+    </div>
+
+    <div class="section-title">Personaliza tu experiencia</div>
+    <div class="custom-row">
+      ${['heart:Salud','book:Educación','paw:Mascotas','trend:Inversiones','house:Hogar'].map(p=>{
+        const [ic,lbl] = p.split(':');
+        return `<div class="custom-chip" data-act="quickCat" data-icon="${ic}" data-label="${lbl}">
+          <div class="ci">${icon(ic,20)}</div><span>${lbl}</span>
+        </div>`;
+      }).join('')}
+      <div class="custom-chip" data-act="openAdd">
+        <div class="ci" style="color:var(--accent-2); border-color:var(--accent);">${icon('plus',20)}</div><span>Agregar</span>
+      </div>
+    </div>
+
+    <div class="card tip-card" style="margin-top:14px;">
+      <div class="ticon">${icon('lock',18)}</div>
+      <p><b>Seguro y privado.</b> Tus datos se guardan solo en tu cuenta y nadie más tiene acceso a ellos.</p>
+    </div>
+  `;
+}
+
+/* ---------- DEBTS ---------- */
+function viewDebts(){
+  const t = totals();
+  const debts = state.data.debts;
+  return `
+    <div class="headerrow">
+      <div class="iconbtn back" data-nav="home">${icon('back',18)}</div>
+      <h2>Mis deudas</h2>
+      <div class="spacer"></div>
+      <div class="iconbtn" data-act="addType" data-type="debt">${icon('plus',18)}</div>
+    </div>
+    <div class="card debt-total-card">
+      <div class="lbl">Deuda total</div>
+      <div class="amt num">${money(t.totalDebt)}</div>
+    </div>
+    <div class="card list-card" style="margin-top:12px;">
+      ${debts.length===0 ? emptyState('Sin deudas registradas. ¡Buen trabajo!') :
+        debts.map(d=>{
+          const remaining = Math.max(0, d.total - d.paid);
+          const pct = clamp(Math.round((d.paid/d.total)*100),0,100);
+          const ringColor = pct>=66 ? 'var(--sage)' : pct>=33 ? 'var(--accent-2)' : 'var(--rust)';
+          const c = 2*Math.PI*20;
+          return `<div class="item-row" data-act="editDebt" data-id="${d.id}">
+            <div class="item-main">
+              <div class="name">${esc(d.name)}</div>
+              <div class="amt num" style="color:var(--rust)">${money(remaining)}</div>
+              <div class="meta">Pago mínimo: ${money(d.minPayment)} · Vence: ${formatDate(d.dueDate)}</div>
+            </div>
+            <div class="ring">
+              <svg width="52" height="52" viewBox="0 0 52 52">
+                <circle cx="26" cy="26" r="20" fill="none" stroke="var(--surface-2)" stroke-width="5"/>
+                <circle cx="26" cy="26" r="20" fill="none" stroke="${ringColor}" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="${c*pct/100} ${c}"/>
+              </svg>
+              <div class="pct">${pct}%</div>
+            </div>
+          </div>`;
+        }).join('')
+      }
+    </div>
+    ${debts.length>0 ? `<div class="card tip-card" style="margin-top:12px;">
+      <div class="ticon">${icon('sparkles',18)}</div>
+      <p><b>Tip IA:</b> si pagas ${money(Math.max(1,Math.round(t.remaining*0.15)))} extra este mes en tu deuda con mayor interés, podrías salir de deudas antes. Pregúntale al asistente para un plan a tu medida.</p>
+    </div>` : ''}
+  `;
+}
+
+/* ---------- BUDGET ---------- */
+function viewBudget(){
+  const d = state.data;
+  const t = totals();
+  const cats = d.budgetCategories;
+  const totalSpentForDonut = cats.reduce((s,c)=>s+c.spent,0) || 1;
+  let acc = 0;
+  const r = 46, c = 2*Math.PI*r;
+  const segs = cats.map((cat,i)=>{
+    const frac = cat.spent/totalSpentForDonut;
+    const seg = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${colorFor(i)}" stroke-width="14"
+      stroke-dasharray="${c*frac} ${c}" stroke-dashoffset="${-acc*c}" transform="rotate(-90 60 60)"/>`;
+    acc += frac;
+    return seg;
+  }).join('');
+
+  return `
+    <div class="headerrow">
+      <div class="iconbtn back" data-nav="home">${icon('back',18)}</div>
+      <h2>Mi presupuesto</h2>
+      <div class="spacer"></div>
+      <div class="iconbtn" data-act="addType" data-type="cat">${icon('plus',18)}</div>
+    </div>
+    <div class="card">
+      <div class="donut-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="14"/>
+          ${segs}
+        </svg>
+        <div class="donut-mid">
+          <div class="row income"><span class="l">Ingresos</span><span class="v num">${money(d.income)}</span></div>
+          <div class="row expense"><span class="l">Gastos</span><span class="v num">${money(t.totalSpent)}</span></div>
+          <div class="row rest"><span class="l">Restante</span><span class="v num">${money(t.remaining)}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title">Gastos por categoría</div>
+    <div class="card list-card">
+      ${cats.length===0 ? emptyState('Agrega tu primera categoría de gasto.') :
+        cats.map((cat,i)=>{
+          const pct = cat.budget>0 ? clamp(Math.round((cat.spent/cat.budget)*100),0,999) : 0;
+          const over = cat.spent > cat.budget;
+          return `<div class="item-row" data-act="editCat" data-id="${cat.id}" style="align-items:center;">
+            <div class="qicon" style="background:${colorFor(i)}22; color:${colorFor(i)};">${icon(cat.icon||'more',16)}</div>
+            <div class="cwrap">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <span class="cn">${esc(cat.name)}</span>
+                <span class="camt num" style="color:${over?'var(--rust)':'var(--text-mute)'}">${money(cat.spent)} / ${money(cat.budget)}</span>
+              </div>
+              <div class="cbar"><i style="width:${clamp(pct,0,100)}%; background:${over?'var(--rust)':colorFor(i)};"></i></div>
+            </div>
+          </div>`;
+        }).join('')
+      }
+    </div>
+  `;
+}
+
+/* ---------- SAVINGS ---------- */
+function viewSavings(){
+  const d = state.data;
+  const t = totals();
+  return `
+    <div class="headerrow">
+      <div class="iconbtn back" data-nav="home">${icon('back',18)}</div>
+      <h2>Mis ahorros</h2>
+      <div class="spacer"></div>
+      <div class="iconbtn" data-act="addType" data-type="goal">${icon('plus',18)}</div>
+    </div>
+    <div class="card debt-total-card">
+      <div class="lbl">Ahorros totales</div>
+      <div class="amt num" style="color:var(--sage)">${money(t.totalSaved)}</div>
+    </div>
+    <div class="section-title">Mis metas</div>
+    ${d.savingsGoals.length===0 ? `<div class="card">${emptyState('Crea tu primera meta de ahorro.')}</div>` :
+      d.savingsGoals.map((g,i)=>{
+        const pct = clamp(Math.round((g.current/g.target)*100),0,999);
+        return `<div class="card goal-card" data-id="${g.id}">
+          <div class="goal-head">
+            <div class="goal-icon" style="background:${colorFor(i)}22; color:${colorFor(i)};">${icon(g.icon||'target',20)}</div>
+            <div>
+              <div class="goal-name">${esc(g.name)}</div>
+              <div class="goal-amt num">${money(g.current)} / ${money(g.target)}</div>
+            </div>
+            <div class="goal-pct">${pct}%</div>
+          </div>
+          <div class="goal-bar"><i style="width:${clamp(pct,0,100)}%"></i></div>
+          <div class="goal-actions">
+            <button class="btn btn-primary btn-sm" data-act="contribute" data-id="${g.id}">${icon('plus',13)} Abonar</button>
+            <button class="btn btn-ghost btn-sm" data-act="editGoal" data-id="${g.id}">${icon('edit',13)} Editar</button>
+          </div>
+        </div>`;
+      }).join('')
+    }
+    <div class="card quote-card" style="margin-top:14px;">
+      <p>“El ahorro no se trata de cuánto ganas, sino de cuánto guardas para tu futuro.”</p>
+    </div>
+  `;
+}
+
+/* ---------- IA CHAT ---------- */
+function viewChat(){
+  const msgs = state.chat;
+  return `
+    <div class="headerrow">
+      <div class="iconbtn back" data-nav="home">${icon('back',18)}</div>
+      <h2>Asistente IA</h2>
+      <div class="spacer"></div>
+    </div>
+    <div class="chat-scroll">
+      ${msgs.length===0 ? `<div class="msg bot">¡Hola, ${esc(state.data.name)}! 👋 Soy tu asistente financiero. Puedo revisar tus deudas, tu presupuesto y tus metas de ahorro para darte consejos concretos. ¿En qué puedo ayudarte hoy?</div>` : ''}
+      ${msgs.map(m => `<div class="msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}</div>`).join('')}
+      ${state.sending ? `<div class="msg bot typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>` : ''}
+    </div>
+    ${msgs.length===0 && !state.sending ? `<div class="chips-row">
+      <div class="chip" data-act="chatChip">¿Cómo salgo de deudas más rápido?</div>
+      <div class="chip" data-act="chatChip">Analiza mi presupuesto</div>
+      <div class="chip" data-act="chatChip">Tips para ahorrar más</div>
+    </div>` : ''}
+    <div class="chat-inputbar">
+      <input id="chatInput" type="text" placeholder="Escribe tu mensaje…" ${state.sending?'disabled':''} />
+      <button class="sendbtn" data-act="sendChat" ${state.sending?'disabled':''}>${icon('send',15)}</button>
+    </div>
+  `;
+}
+
+function emptyState(txt){ return `<div class="empty-state">${esc(txt)}</div>`; }
+function formatDate(iso){
+  if(!iso) return '—';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+/* ---------- Modal ---------- */
+function renderModal(){
+  const m = state.modal;
+  let content = '';
+  if(m.type === 'chooseType'){
+    content = `
+      <h3>¿Qué quieres agregar?</h3>
+      <div class="type-toggle">
+        <button data-act="addType" data-type="debt">${icon('wallet',18)}Deuda</button>
+        <button data-act="addType" data-type="cat">${icon('chart',18)}Gasto</button>
+        <button data-act="addType" data-type="goal">${icon('piggy',18)}Ahorro</button>
+      </div>
+      <button class="btn btn-ghost btn-block" data-act="closeModal">Cancelar</button>
+    `;
+  } else if(m.type === 'debt'){
+    const e = m.payload || {};
+    content = `
+      <h3>${e.id ? 'Editar deuda' : 'Nueva deuda'}</h3>
+      <div class="field"><label>Nombre</label><input id="f_name" value="${esc(e.name||'')}" placeholder="Ej: Tarjeta de crédito"/></div>
+      <div class="field"><label>Monto total</label><input id="f_total" type="number" value="${e.total||''}" placeholder="450000"/></div>
+      <div class="field"><label>Ya pagado</label><input id="f_paid" type="number" value="${e.paid||0}" placeholder="0"/></div>
+      <div class="field"><label>Pago mínimo mensual</label><input id="f_min" type="number" value="${e.minPayment||''}" placeholder="25000"/></div>
+      <div class="field"><label>Fecha de vencimiento</label><input id="f_date" type="date" value="${e.dueDate||''}"/></div>
+      <div class="modal-actions">
+        ${e.id ? `<button class="btn btn-danger" data-act="deleteDebt" data-id="${e.id}">${icon('trash',14)}</button>` : ''}
+        <button class="btn btn-primary" data-act="saveDebt" data-id="${e.id||''}">Guardar</button>
+      </div>
+    `;
+  } else if(m.type === 'cat'){
+    const e = m.payload || {};
+    content = `
+      <h3>${e.id ? 'Editar categoría' : 'Nueva categoría de gasto'}</h3>
+      <div class="field"><label>Nombre</label><input id="f_name" value="${esc(e.name||'')}" placeholder="Ej: Salud"/></div>
+      <div class="icon-picker">
+        ${ICON_CHOICES.map(ic=>`<div class="icon-opt ${e.icon===ic?'active':(!e.icon&&ic===ICON_CHOICES[0]?'active':'')}" data-picker="icon" data-val="${ic}">${icon(ic,18)}</div>`).join('')}
+      </div>
+      <div class="field"><label>Presupuesto mensual</label><input id="f_budget" type="number" value="${e.budget||''}" placeholder="150000"/></div>
+      <div class="field"><label>Gastado hasta ahora</label><input id="f_spent" type="number" value="${e.spent||0}" placeholder="0"/></div>
+      <div class="modal-actions">
+        ${e.id ? `<button class="btn btn-danger" data-act="deleteCat" data-id="${e.id}">${icon('trash',14)}</button>` : ''}
+        <button class="btn btn-primary" data-act="saveCat" data-id="${e.id||''}" data-icon="${e.icon||ICON_CHOICES[0]}">Guardar</button>
+      </div>
+    `;
+  } else if(m.type === 'goal'){
+    const e = m.payload || {};
+    content = `
+      <h3>${e.id ? 'Editar meta' : 'Nueva meta de ahorro'}</h3>
+      <div class="field"><label>Nombre</label><input id="f_name" value="${esc(e.name||'')}" placeholder="Ej: Viaje a Japón"/></div>
+      <div class="icon-picker">
+        ${ICON_CHOICES.map(ic=>`<div class="icon-opt ${e.icon===ic?'active':(!e.icon&&ic===ICON_CHOICES[0]?'active':'')}" data-picker="icon" data-val="${ic}">${icon(ic,18)}</div>`).join('')}
+      </div>
+      <div class="field"><label>Meta total</label><input id="f_target" type="number" value="${e.target||''}" placeholder="1500000"/></div>
+      <div class="field"><label>Ahorrado hasta ahora</label><input id="f_current" type="number" value="${e.current||0}" placeholder="0"/></div>
+      <div class="modal-actions">
+        ${e.id ? `<button class="btn btn-danger" data-act="deleteGoal" data-id="${e.id}">${icon('trash',14)}</button>` : ''}
+        <button class="btn btn-primary" data-act="saveGoal" data-id="${e.id||''}" data-icon="${e.icon||ICON_CHOICES[0]}">Guardar</button>
+      </div>
+    `;
+  } else if(m.type === 'contribute'){
+    const e = m.payload || {};
+    content = `
+      <h3>Abonar a "${esc(e.name)}"</h3>
+      <div class="field"><label>Monto a abonar</label><input id="f_amount" type="number" placeholder="20000" autofocus/></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-block" data-act="doContribute" data-id="${e.id}">Confirmar</button>
+      </div>
+    `;
+  } else if(m.type === 'quickCat'){
+    const e = m.payload || {};
+    content = `
+      <h3>Agregar categoría "${esc(e.label)}"</h3>
+      <div class="field"><label>Presupuesto mensual</label><input id="f_budget" type="number" placeholder="100000"/></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-block" data-act="saveQuickCat" data-icon="${e.icon}" data-label="${esc(e.label)}">Agregar</button>
+      </div>
+    `;
+  }
+  return `<div class="modal-backdrop" data-act="backdrop">
+    <div class="modal-sheet" data-stop="1">${content}</div>
+  </div>`;
+}
+
+/* ---------- Event handling ---------- */
+function attachHandlers(){
+  document.querySelectorAll('[data-nav]').forEach(el=>{
+    el.addEventListener('click', ()=>{ state.route = el.getAttribute('data-nav'); state.modal=null; render(); });
+  });
+  const modalSheet = document.querySelector('[data-stop]');
+  if(modalSheet) modalSheet.addEventListener('click', e=>e.stopPropagation());
+  const backdrop = document.querySelector('[data-act="backdrop"]');
+  if(backdrop) backdrop.addEventListener('click', ()=>{ state.modal=null; render(); });
+
+  document.querySelectorAll('[data-act]').forEach(el=>{
+    const act = el.getAttribute('data-act');
+    if(act==='backdrop') return;
+    el.addEventListener('click', (ev)=> handleAction(act, el, ev));
+  });
+  document.querySelectorAll('[data-picker="icon"]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      document.querySelectorAll('[data-picker="icon"]').forEach(o=>o.classList.remove('active'));
+      el.classList.add('active');
+      document.querySelector('[data-act="saveCat"],[data-act="saveGoal"]')?.setAttribute('data-icon', el.getAttribute('data-val'));
+    });
+  });
+  const chatInput = document.getElementById('chatInput');
+  if(chatInput){
+    chatInput.addEventListener('keydown', e=>{ if(e.key==='Enter') sendChatMessage(); });
+  }
+}
+
+function handleAction(act, el){
+  if(act==='openAdd'){ state.modal = {type:'chooseType'}; render(); return; }
+  if(act==='closeModal'){ state.modal = null; render(); return; }
+  if(act==='addType'){ state.modal = {type: el.getAttribute('data-type'), payload:{}}; render(); return; }
+  if(act==='editDebt'){
+    const d = state.data.debts.find(x=>x.id===el.getAttribute('data-id'));
+    state.modal = {type:'debt', payload: d}; render(); return;
+  }
+  if(act==='editCat'){
+    const c = state.data.budgetCategories.find(x=>x.id===el.getAttribute('data-id'));
+    state.modal = {type:'cat', payload: c}; render(); return;
+  }
+  if(act==='editGoal'){
+    const g = state.data.savingsGoals.find(x=>x.id===el.getAttribute('data-id'));
+    state.modal = {type:'goal', payload: g}; render(); return;
+  }
+  if(act==='contribute'){
+    const g = state.data.savingsGoals.find(x=>x.id===el.getAttribute('data-id'));
+    state.modal = {type:'contribute', payload: g}; render(); return;
+  }
+  if(act==='quickCat'){
+    state.modal = {type:'quickCat', payload:{icon: el.getAttribute('data-icon'), label: el.getAttribute('data-label')}};
+    render(); return;
+  }
+  if(act==='saveQuickCat'){
+    const budget = Number(document.getElementById('f_budget').value)||0;
+    state.data.budgetCategories.push({id:uid(), name: el.getAttribute('data-label'), icon: el.getAttribute('data-icon'), spent:0, budget});
+    saveData(); state.modal=null; state.route='budget'; render(); showToast('Categoría agregada'); return;
+  }
+  if(act==='saveDebt'){
+    const id = el.getAttribute('data-id');
+    const name = document.getElementById('f_name').value.trim() || 'Deuda';
+    const total = Number(document.getElementById('f_total').value)||0;
+    const paid = Number(document.getElementById('f_paid').value)||0;
+    const minPayment = Number(document.getElementById('f_min').value)||0;
+    const dueDate = document.getElementById('f_date').value;
+    if(id){
+      const d = state.data.debts.find(x=>x.id===id);
+      Object.assign(d, {name,total,paid,minPayment,dueDate});
+    } else {
+      state.data.debts.push({id:uid(), name,total,paid,minPayment,dueDate});
+    }
+    saveData(); state.modal=null; render(); showToast('Deuda guardada'); return;
+  }
+  if(act==='deleteDebt'){
+    state.data.debts = state.data.debts.filter(x=>x.id!==el.getAttribute('data-id'));
+    saveData(); state.modal=null; render(); showToast('Deuda eliminada'); return;
+  }
+  if(act==='saveCat'){
+    const id = el.getAttribute('data-id');
+    const name = document.getElementById('f_name').value.trim() || 'Categoría';
+    const budget = Number(document.getElementById('f_budget').value)||0;
+    const spent = Number(document.getElementById('f_spent').value)||0;
+    const iconv = el.getAttribute('data-icon');
+    if(id){
+      const c = state.data.budgetCategories.find(x=>x.id===id);
+      Object.assign(c, {name,budget,spent,icon:iconv});
+    } else {
+      state.data.budgetCategories.push({id:uid(), name, icon:iconv, spent, budget});
+    }
+    saveData(); state.modal=null; render(); showToast('Categoría guardada'); return;
+  }
+  if(act==='deleteCat'){
+    state.data.budgetCategories = state.data.budgetCategories.filter(x=>x.id!==el.getAttribute('data-id'));
+    saveData(); state.modal=null; render(); showToast('Categoría eliminada'); return;
+  }
+  if(act==='saveGoal'){
+    const id = el.getAttribute('data-id');
+    const name = document.getElementById('f_name').value.trim() || 'Meta';
+    const target = Number(document.getElementById('f_target').value)||0;
+    const current = Number(document.getElementById('f_current').value)||0;
+    const iconv = el.getAttribute('data-icon');
+    if(id){
+      const g = state.data.savingsGoals.find(x=>x.id===id);
+      Object.assign(g, {name,target,current,icon:iconv});
+    } else {
+      state.data.savingsGoals.push({id:uid(), name, icon:iconv, target, current});
+    }
+    saveData(); state.modal=null; render(); showToast('Meta guardada'); return;
+  }
+  if(act==='deleteGoal'){
+    state.data.savingsGoals = state.data.savingsGoals.filter(x=>x.id!==el.getAttribute('data-id'));
+    saveData(); state.modal=null; render(); showToast('Meta eliminada'); return;
+  }
+  if(act==='doContribute'){
+    const id = el.getAttribute('data-id');
+    const amount = Number(document.getElementById('f_amount').value)||0;
+    const g = state.data.savingsGoals.find(x=>x.id===id);
+    if(g && amount>0){ g.current += amount; saveData(); showToast('¡Abono agregado! 🎉'); }
+    state.modal=null; render(); return;
+  }
+  if(act==='sendChat'){ sendChatMessage(); return; }
+  if(act==='chatChip'){ sendChatMessage(el.textContent.trim()); return; }
+}
+
+/* ---------- Chat with Claude ---------- */
+async function sendChatMessage(preset){
+  if(state.sending) return;
+  const input = document.getElementById('chatInput');
+  const text = preset || (input ? input.value.trim() : '');
+  if(!text) return;
+  state.chat.push({role:'user', content:text});
+  state.sending = true;
+  state._keepScroll = true;
+  render();
+  saveChat();
+
+  const t = totals();
+  const d = state.data;
+  const context = `Eres el asistente financiero de la app "Raíz". Hablas en español de Chile, tono cálido, cercano y directo. Da consejos breves, concretos y accionables (usa listas numeradas cuando ayude). No repitas cifras exactas de más de una cifra decimal, usa montos redondeados. No des consejos de inversión específicos ni asesoría legal o tributaria; para eso sugiere un profesional.
+
+Contexto financiero real de ${d.name}:
+- Ingreso mensual: ${money(d.income)}
+- Deuda total pendiente: ${money(t.totalDebt)} (detalle: ${d.debts.map(x=>`${x.name}: ${money(Math.max(0,x.total-x.paid))} pendiente`).join('; ')||'sin deudas'})
+- Gasto mensual total: ${money(t.totalSpent)} de un presupuesto de ${money(t.totalBudget)} (categorías: ${d.budgetCategories.map(c=>`${c.name} ${money(c.spent)}/${money(c.budget)}`).join('; ')||'sin categorías'})
+- Ahorro total: ${money(t.totalSaved)} (metas: ${d.savingsGoals.map(g=>`${g.name} ${money(g.current)}/${money(g.target)}`).join('; ')||'sin metas'})
+- Presupuesto restante este mes: ${money(t.remaining)}
+
+Responde la pregunta del usuario usando este contexto cuando sea relevante.`;
+
+  try{
+    const history = state.chat.slice(-10).map(m=>({role: m.role==='user'?'user':'assistant', content: m.content}));
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: context,
+        messages: history,
+      })
+    });
+    const dataRes = await response.json();
+    const textOut = (dataRes.content||[]).map(b=>b.text||'').join('\n').trim() || 'No pude generar una respuesta, intenta de nuevo.';
+    state.chat.push({role:'assistant', content: textOut});
+  }catch(e){
+    state.chat.push({role:'assistant', content:'No pude conectarme en este momento. Revisa tu conexión e intenta de nuevo.'});
+  }
+  state.sending = false;
+  state._keepScroll = true;
+  if(input) input.value='';
+  render();
+  saveChat();
+}
+
+loadAll();
+</script>
+</body>
+</html>
